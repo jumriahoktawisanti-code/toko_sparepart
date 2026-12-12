@@ -1,0 +1,21 @@
+<?php
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TransactionController;
+use Illuminate\Support\Facades\Route;
+
+//halaman utama langsung ke login
+Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.process');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+//protect halaman supaya tidak bisa diakses tanpa login
+Route::middleware('auth')->group(function () {
+    Route::get('/product/download-pdf', [ProductController::class, 'downloadPdf'])->name('products.pdf');
+    Route::resource('products', ProductController::class);
+
+    Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
+    Route::post('/transaction', [TransactionController::class, 'store'])->name('transaction.store');
+    Route::get('/transaction/history', [TransactionController::class, 'history'])->name('transaction.history');
+
+});   
